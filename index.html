@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PET Word Quest</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;color:#3c3c3c;background:linear-gradient(160deg,#7fd8ff,#c8f0ff 55%,#fff1c9);display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#phone{position:relative;width:100%;max-width:430px;height:100dvh;height:100vh;height:100dvh;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:480px) and (min-height:720px){#phone{height:min(calc(100dvh - 28px),880px);border-radius:34px;border:7px solid #1f2a44;box-shadow:0 20px 60px #0004}}
+.scr{display:none;flex:1;min-height:0;flex-direction:column}
+.scr.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid #1cb0f6;outline-offset:2px}
+.big{display:block;width:100%;padding:15px;border-radius:16px;font-size:18px;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#58cc02;box-shadow:0 5px 0 #46a302;transition:transform .08s,box-shadow .08s}
+.big:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #46a302}
+.big:disabled{background:#e5e5e5;color:#afafaf;box-shadow:0 5px 0 #cfcfcf;cursor:default}
+.big.red{background:#ff4b4b;box-shadow:0 5px 0 #d33131}.big.red:active{box-shadow:0 1px 0 #d33131}
+.big.blue{background:#1cb0f6;box-shadow:0 5px 0 #1899d6}.big.ghost{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5}
+/* mascot */
+.m{display:block;width:100%;height:100%;animation:bob 2.6s ease-in-out infinite}
+.m svg{width:100%;height:100%;overflow:visible}
+@keyframes bob{50%{transform:translateY(-4px) rotate(1.5deg)}}
+.m[data-mood=happy]{animation:jump .7s ease}
+.m[data-mood=cheer]{animation:jump .7s ease 3}
+.m[data-mood=sad]{animation:sag 1s ease forwards}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-24px) scale(1.07,.95) rotate(-4deg)}65%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes sag{0%{transform:translateY(0)}40%{transform:translateY(5px) rotate(-3deg) scale(1,.96)}100%{transform:translateY(3px) rotate(-2deg)}}
+.m .eo{transform-origin:100px 98px;animation:blink 4.2s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.m .eh,.m .es,.m .mo-open,.m .mo-sad,.m .paws,.m .tear,.m .spark{display:none}
+.m[data-mood=happy] .eo,.m[data-mood=cheer] .eo,.m[data-mood=sad] .eo{display:none}
+.m[data-mood=happy] .eh,.m[data-mood=cheer] .eh,.m[data-mood=sad] .es{display:block}
+.m[data-mood=happy] .mo-smile,.m[data-mood=cheer] .mo-smile,.m[data-mood=sad] .mo-smile{display:none}
+.m[data-mood=happy] .mo-open,.m[data-mood=cheer] .mo-open,.m[data-mood=sad] .mo-sad{display:block}
+.m[data-mood=cheer] .paws{display:block;animation:wave .35s ease-in-out infinite alternate}
+.m[data-mood=cheer] .spark,.m[data-mood=happy] .spark{display:block;animation:tw .5s infinite alternate}
+.m[data-mood=sad] .tear{display:block;animation:tearfall 1.2s ease-in infinite}
+@keyframes wave{to{transform:translateY(-8px)}}
+@keyframes tw{to{opacity:.3;transform:scale(.8)}}
+@keyframes tearfall{from{transform:translateY(-4px);opacity:1}to{transform:translateY(22px);opacity:0}}
+.bubble{position:relative;background:#fff;border:2px solid #e5e5e5;border-radius:16px;padding:10px 14px;font-weight:800;font-size:16px;line-height:1.25}
+.bubble:before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:#fff;border-left:2px solid #e5e5e5;border-bottom:2px solid #e5e5e5;transform:translateY(-50%) rotate(45deg)}
+.bubble.pop{animation:bpop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bpop{from{transform:scale(.6);opacity:0}}
+/* home */
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
+.stat{display:flex;align-items:center;gap:4px;font-weight:900;font-size:17px;padding:5px 10px;border-radius:12px;background:#f7f7f7}
+.stat.fire{color:#ff9600}.stat.xp{color:#ffb100}.stat.lv{color:#1cb0f6}
+.grow{flex:1}
+#audiobar{display:flex;gap:4px}
+#audiobar button{width:34px;height:34px;border-radius:10px;font-size:16px;background:#f0f0f0}
+#audiobar button.off{opacity:.35;filter:grayscale(1)}
+.hero{display:flex;align-items:center;gap:10px;padding:2px 16px}
+.hero .mw{width:clamp(90px,26vh,150px);height:clamp(90px,26vh,150px);flex:none;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px}
+.seg button{padding:11px 6px;border-radius:14px;border:2px solid #e5e5e5;box-shadow:0 3px 0 #e5e5e5;font-size:15px;color:#777;background:#fff}
+.seg button[aria-pressed=true]{border-color:#84d8ff;background:#ddf4ff;color:#1899d6;box-shadow:0 3px 0 #84d8ff}
+.seg small{display:block;font-weight:700;opacity:.8;font-size:12px}
+#picker{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px;gap:8px}
+#picker[hidden]{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;flex:none;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:20px;border:2px solid #e5e5e5;font-size:14px;color:#777;background:#fff}
+.chip.on{border-color:#58cc02;background:#e5ffd0;color:#46a302}
+.prow{display:flex;gap:8px;align-items:center;flex:none}
+.prow input{flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:2px solid #e5e5e5;font:inherit;font-size:15px;user-select:text;-webkit-user-select:text}
+.prow button{padding:8px 10px;border-radius:10px;background:#f0f0f0;font-size:13px;color:#555}
+#plist{flex:1;min-height:0;overflow:auto;border-radius:12px;border:2px solid #f0f0f0}
+.gh{position:sticky;top:0;background:#f7f7f7;padding:5px 12px;font-size:12px;font-weight:900;color:#999;letter-spacing:.5px;z-index:1}
+.wr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #f3f3f3;cursor:pointer}
+.wr .ck{width:22px;height:22px;border-radius:7px;border:2px solid #d5d5d5;flex:none;display:grid;place-items:center;font-size:14px;color:#fff}
+.wr.on .ck{background:#58cc02;border-color:#58cc02}.wr.on .ck:after{content:"✓"}
+.wr b{display:block;font-size:15px}.wr span{font-size:12.5px;color:#888}
+.wr.hid{display:none}
+.hnote{padding:0 16px;text-align:center;color:#777;font-weight:700;font-size:14px}
+.bot{padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;flex:none;border-top:2px solid #f0f0f0;background:#fff}
+.len{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;color:#777;font-size:15px}
+.len button{width:34px;height:34px;border-radius:10px;background:#f0f0f0;font-size:20px;color:#555}
+.len output{min-width:7em;text-align:center;color:#3c3c3c}
+/* lesson */
+.lhead{display:flex;align-items:center;gap:10px;padding:12px 14px 6px;flex:none}
+#quit{font-size:22px;color:#afafaf;width:30px}
+.pbar{flex:1;height:16px;border-radius:10px;background:#e5e5e5;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#58cc02;border-radius:10px;transition:width .4s ease;position:relative}
+.pbar i:after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:4px;background:#ffffff55}
+.mrow{display:flex;align-items:center;gap:12px;padding:0 16px;flex:none;position:relative}
+.mrow .mw{width:clamp(58px,12vh,84px);height:clamp(58px,12vh,84px);flex:none}
+#combo{position:absolute;right:16px;top:0;font-weight:900;color:#ff9600;font-size:18px;opacity:0;transform:scale(.5);transition:.25s}
+#combo.on{opacity:1;transform:scale(1)}
+.q{flex:1;min-height:0;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:12px}
+.qh{font-size:20px;font-weight:900;color:#3c3c3c}
+.wcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid #e5e5e5;border-radius:16px}
+.wcard .wt{flex:1;min-width:0}
+.wcard .w1{font-size:clamp(22px,5.5vh,30px);font-weight:900;overflow-wrap:anywhere}
+.wcard .pr{font-size:15px;color:#1cb0f6;font-weight:800;margin-top:2px}
+.spk{width:44px;height:44px;border-radius:50%;background:#ddf4ff;color:#1899d6;font-size:20px;flex:none;box-shadow:0 3px 0 #84d8ff}
+.spk:active{transform:translateY(2px);box-shadow:0 1px 0 #84d8ff}
+.sent{font-size:clamp(17px,2.6vh,20px);font-weight:700;line-height:1.4;padding:14px;border:2px solid #e5e5e5;border-radius:16px;overflow-wrap:anywhere}
+.sent u{display:inline-block;min-width:3.4em;border-bottom:4px solid #1cb0f6;text-decoration:none;margin:0 3px}
+.listenbox{display:flex;justify-content:center;gap:16px;padding:8px 0}
+.listenbox .spk{width:84px;height:84px;font-size:38px;animation:pulse 1.6s infinite}
+.listenbox .spk.slow{width:56px;height:56px;font-size:24px;align-self:center;animation:none}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:center;gap:12px;padding:clamp(10px,1.8vh,15px) 14px;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 4px 0 #e5e5e5;font-size:clamp(15px,2.3vh,18px);text-align:left;background:#fff;color:#3c3c3c;overflow-wrap:anywhere;animation:in .3s ease backwards}
+.opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}.opt:nth-child(4){animation-delay:.15s}
+.opt i{font-style:normal;width:28px;height:28px;border-radius:8px;border:2px solid #e5e5e5;display:grid;place-items:center;font-size:14px;color:#afafaf;flex:none}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #e5e5e5}
+.opt.ok{border-color:#58cc02;background:#d7ffb8;box-shadow:0 4px 0 #58cc02;animation:okpulse .5s}
+.opt.bad{border-color:#ff4b4b;background:#ffdfe0;box-shadow:0 4px 0 #ff4b4b;animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes okpulse{40%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:8px 0;border-top:2px solid #e5e5e5;border-bottom:2px solid #e5e5e5;align-content:flex-start}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 0}
+.tile{min-width:46px;height:46px;padding:0 12px;border-radius:12px;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5;background:#fff;font-size:20px;color:#3c3c3c;text-transform:none}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #e5e5e5}
+.tile.gone{visibility:hidden}
+.slots.ok .tile{border-color:#58cc02;background:#d7ffb8;box-shadow:0 4px 0 #58cc02}
+.slots.bad .tile{border-color:#ff4b4b;background:#ffdfe0;box-shadow:0 4px 0 #ff4b4b}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mt{padding:12px 8px;border-radius:14px;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5;font-size:clamp(14px,2.2vh,17px);text-align:center;background:#fff;color:#3c3c3c;min-height:54px;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
+.mt.sel{border-color:#84d8ff;background:#ddf4ff;box-shadow:0 4px 0 #84d8ff}
+.mt.done{border-color:#58cc02;background:#d7ffb8;opacity:.45;box-shadow:none;pointer-events:none}
+.mt.bad{border-color:#ff4b4b;background:#ffdfe0;animation:shake .4s}
+/* feedback sheet */
+#foot{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:2px solid #f0f0f0;background:#fff;display:none;flex-direction:column;gap:10px}
+#foot.show{display:flex}
+#foot.ok{background:#d7ffb8;border-top-color:#d7ffb8;animation:up .3s ease}
+#foot.bad{background:#ffdfe0;border-top-color:#ffdfe0;animation:up .3s ease}
+@keyframes up{from{transform:translateY(60%);opacity:0}}
+#fb{display:none}
+#foot.ok #fb,#foot.bad #fb{display:block}
+#fbt{font-size:20px;font-weight:900}
+#foot.ok #fbt{color:#58a700}#foot.bad #fbt{color:#ea2b2b}
+#fbb{font-size:14.5px;font-weight:700;line-height:1.35;margin-top:4px;color:#555}
+#fbb .l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#fbb .pr{color:#1899d6}
+#fbb .ex{margin-top:4px;font-style:italic;font-weight:600}
+.spk.sm{width:32px;height:32px;font-size:15px}
+#check{display:none}#foot.chk #check{display:block}#cont{display:none}#foot.ok #cont,#foot.bad #cont{display:block}
+#foot.chk #fb{display:none}
+.float{position:absolute;left:50%;font-size:26px;font-weight:900;color:#ffb100;pointer-events:none;z-index:40;text-shadow:0 2px 0 #fff;animation:fl 1.1s ease-out forwards}
+@keyframes fl{from{transform:translate(-50%,0) scale(.6)}20%{transform:translate(-50%,-20px) scale(1.2)}to{transform:translate(-50%,-90px) scale(1);opacity:0}}
+.banner{position:absolute;left:50%;top:26%;transform:translateX(-50%);padding:10px 22px;border-radius:30px;background:#ff9600;color:#fff;font-weight:900;font-size:22px;z-index:40;pointer-events:none;box-shadow:0 5px 0 #d97a00;animation:ban 1.3s ease forwards;white-space:nowrap}
+@keyframes ban{0%{transform:translateX(-50%) scale(.3);opacity:0}15%{transform:translateX(-50%) scale(1.15);opacity:1}25%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
+/* done */
+#done{align-items:center;text-align:center;padding:14px 18px calc(14px + env(safe-area-inset-bottom));gap:10px;overflow:auto}
+#done .mw{width:clamp(110px,24vh,170px);height:clamp(110px,24vh,170px);flex:none}
+#done h1{font-size:26px;color:#58a700}
+.stars{font-size:40px;letter-spacing:6px}.stars span{display:inline-block;animation:starin .5s cubic-bezier(.2,1.8,.4,1) backwards}
+@keyframes starin{from{transform:scale(0) rotate(-90deg)}}
+.stars .off{filter:grayscale(1);opacity:.3}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.tl{border:2px solid #e5e5e5;border-radius:14px;padding:8px 4px}
+.tl b{display:block;font-size:20px}.tl small{font-size:12px;font-weight:800;color:#999}
+.tl.x{border-color:#ffc800;color:#e6a100}.tl.a{border-color:#58cc02;color:#58a700}.tl.c{border-color:#ff9600;color:#ff9600}
+.rev{width:100%;text-align:left}
+.rev h3{font-size:14px;color:#999;margin-bottom:6px;letter-spacing:.5px}
+.rv{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:12px;background:#fff4f4;margin-bottom:5px;font-weight:800;font-size:14.5px}
+.rv span{color:#888;font-weight:700;font-size:13px}
+#modal{position:absolute;inset:0;background:#0007;z-index:60;display:none;align-items:flex-end}
+#modal.on{display:flex}
+#modal .box{width:100%;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;text-align:center;animation:up .25s ease}
+#modal h2{font-size:21px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="phone">
+
+<section class="scr on" id="home">
+  <div class="top">
+    <div class="stat fire">🔥 <span id="sDays">0</span></div>
+    <div class="stat xp">⭐ <span id="sXp">0</span></div>
+    <div class="stat lv">Lv <span id="sLv">1</span></div>
+    <div class="grow"></div>
+    <div id="audioSlotHome"></div>
+  </div>
+  <div class="hero"><div class="mw" id="heroM"></div><div class="bubble" id="heroB">Hi! I'm Tigi 🐯 Ready to learn some new words?</div></div>
+  <div class="seg">
+    <button id="mAll" aria-pressed="true">🔀 All words<small id="allN"></small></button>
+    <button id="mPick" aria-pressed="false">✅ Choose words<small id="pickN"></small></button>
+  </div>
+  <div class="hnote" id="allNote">All words will be mixed together</div>
+  <div id="picker" hidden>
+    <div class="chips" id="chips"></div>
+    <div class="prow"><input id="search" type="text" placeholder="🔍 Search a word" autocomplete="off"><button id="selAll">All</button><button id="selNone">None</button></div>
+    <div id="plist"></div>
+  </div>
+  <div class="grow" id="spacer"></div>
+  <div class="bot">
+    <div class="len"><button id="lm" aria-label="fewer">−</button><output id="lenOut">10 questions</output><button id="lp" aria-label="more">+</button></div>
+    <button class="big" id="start">Start</button>
+  </div>
+</section>
+
+<section class="scr" id="lesson">
+  <div class="lhead"><button id="quit" aria-label="Quit">✕</button><div class="pbar"><i id="pfill"></i></div><div id="audioSlotLesson"></div></div>
+  <div class="mrow"><div class="mw" id="lM"></div><div class="bubble" id="lB">Let's go!</div><div id="combo"></div></div>
+  <div class="q" id="qArea"></div>
+  <div id="foot">
+    <div id="fb"><div id="fbt"></div><div id="fbb"></div></div>
+    <button class="big" id="check" disabled>Check</button>
+    <button class="big" id="cont">Continue</button>
+  </div>
+</section>
+
+<section class="scr" id="done">
+  <div class="mw" id="dM"></div>
+  <h1 id="dTitle">Lesson complete!</h1>
+  <div class="stars" id="dStars"></div>
+  <div class="tiles">
+    <div class="tl x"><b id="dXp">+0</b><small>XP</small></div>
+    <div class="tl a"><b id="dAcc">0%</b><small>ACCURACY</small></div>
+    <div class="tl c"><b id="dCombo">0</b><small>BEST COMBO</small></div>
+  </div>
+  <div class="rev" id="dRev"></div>
+  <div class="grow"></div>
+  <button class="big" id="again">Play again</button>
+  <button class="big ghost" id="homeBtn">Choose words</button>
+</section>
+
+<div id="modal"><div class="box"><h2>Quit this lesson?</h2><div style="color:#777;font-weight:700">You'll lose your progress.</div><button class="big" id="keep">Keep learning</button><button class="big ghost" id="leave" style="color:#ea2b2b">Quit</button></div></div>
+</div>
+
+<script>
+const W=[{"id": 0, "t": 1, "paper": "R", "label": "allow", "pos": "v.", "core": "allow", "pron": "e-LAU", "uz": "ruxsat bermoq", "ex": "Mom doesn't allow pizza in bed, but I try anyway."}, {"id": 1, "t": 1, "paper": "R", "label": "cancel", "pos": "v.", "core": "cancel", "pron": "KAN-sil", "uz": "bekor qilmoq", "ex": "Please cancel Monday; it ruins my weekend."}, {"id": 2, "t": 1, "paper": "R", "label": "cope with", "pos": "phr. v.", "core": "cope with", "pron": "koup viz", "uz": "uddalamoq; chidamoq", "ex": "How do you cope with a brother who snores like a tractor?"}, {"id": 3, "t": 1, "paper": "R", "label": "adequate communication", "pos": "phr.", "core": "adequate communication", "pron": "A-di-kvet ke-myu-ni-KEY-shn", "uz": "yetarli / samarali muloqot", "ex": "Adequate communication means texting back before sunrise."}, {"id": 4, "t": 1, "paper": "R", "label": "implementation", "pos": "n.", "core": "implementation", "pron": "im-ple-men-TEY-shn", "uz": "amalga oshirish, joriy etish", "ex": "The implementation of my diet lasted until lunch."}, {"id": 5, "t": 1, "paper": "R", "label": "extend", "pos": "v.", "core": "extend", "pron": "ik-STEND", "uz": "kengaytirish, cho'zish, uzaytirish", "ex": "Can you extend the deadline? My dog ate my laptop."}, {"id": 6, "t": 1, "paper": "R", "label": "sub-culture", "pos": "n.", "core": "sub-culture", "pron": "SAB-kal-che", "uz": "submadaniyat", "ex": "Every sub-culture has its own memes and secret handshake."}, {"id": 7, "t": 1, "paper": "R", "label": "appropriate situation", "pos": "phr.", "core": "appropriate situation", "pron": "e-PROU-pri-et si-chu-EY-shn", "uz": "mos vaziyat, o'rinli holat", "ex": "Singing opera in the lift is not an appropriate situation."}, {"id": 8, "t": 1, "paper": "R", "label": "permissible", "pos": "adj.", "core": "permissible", "pron": "per-MI-se-bl", "uz": "ruxsat etilgan, mumkin bo'lgan", "ex": "Is it permissible to cry during a comedy? Asking for me."}, {"id": 9, "t": 1, "paper": "R", "label": "deviant behaviour", "pos": "phr.", "core": "deviant behaviour", "pron": "DI-vi-ent bi-HEY-vyer", "uz": "og'ishgan xulq-atvor", "ex": "Socks with sandals is deviant behaviour, says my sister."}, {"id": 10, "t": 1, "paper": "R", "label": "mental abilities", "pos": "phr.", "core": "mental abilities", "pron": "MEN-tl e-BI-le-tiz", "uz": "aqliy qobiliyatlar", "ex": "Chess trains your mental abilities; hiding from homework does too."}, {"id": 11, "t": 1, "paper": "R", "label": "basic debates", "pos": "phr.", "core": "basic debates", "pron": "BEY-sik di-BEYTS", "uz": "asosiy bahslar, munozaralar", "ex": "Our basic debates: pineapple on pizza and who does dishes."}, {"id": 12, "t": 1, "paper": "R", "label": "heredity", "pos": "n.", "core": "heredity", "pron": "he-RE-di-ti", "uz": "irsiyat", "ex": "Heredity explains my big nose and Grandpa's snoring."}, {"id": 13, "t": 1, "paper": "R", "label": "solemn affair", "pos": "phr.", "core": "solemn affair", "pron": "SAH-lem e-FER", "uz": "tantanali ish, marosim", "ex": "The graduation was a solemn affair until Dad's phone rang."}, {"id": 14, "t": 1, "paper": "R", "label": "tire of a toy", "pos": "phr.", "core": "tire of a toy", "pron": "TAY-er ov e toy", "uz": "o'yinchoqdan zerikmoq", "ex": "Kids tire of a toy fast; I never tire of my phone."}, {"id": 15, "t": 1, "paper": "R", "label": "thoroughly mastered", "pos": "phr.", "core": "thoroughly mastered", "pron": "SA-re-li MAS-terd", "uz": "puxta o'zlashtirilgan", "ex": "I thoroughly mastered the game, then lost to a 7-year-old."}, {"id": 16, "t": 2, "paper": "R", "label": "conversely", "pos": "adv.", "core": "conversely", "pron": "ken-VER-sli", "uz": "aksincha", "ex": "I love sleeping; conversely, I hate waking up."}, {"id": 17, "t": 2, "paper": "R", "label": "whether", "pos": "conj.", "core": "whether", "pron": "WE-der", "uz": "-mi, yoki", "ex": "I can't decide whether to study or nap. Nap wins."}, {"id": 18, "t": 2, "paper": "R", "label": "bend downward", "pos": "phr.", "core": "bend downward", "pron": "bend DAUN-verd", "uz": "pastga egilmoq, bukilmoq", "ex": "The branch will bend downward if that fat cat climbs it."}, {"id": 19, "t": 2, "paper": "R", "label": "spawned", "pos": "v.", "core": "spawned", "pron": "spoond", "uz": "paydo bo'lgan, keltirib chiqargan", "ex": "One tiny joke spawned a thousand memes."}, {"id": 20, "t": 2, "paper": "R", "label": "gloom", "pos": "n.", "core": "gloom", "pron": "gluum", "uz": "g'amginlik, tushkunlik", "ex": "The gloom of Monday morning hits harder than coffee."}, {"id": 21, "t": 2, "paper": "R", "label": "intricate", "pos": "adj.", "core": "intricate", "pron": "IN-tri-ket", "uz": "murakkab, chigal", "ex": "My headphone cables make an intricate knot every single day."}, {"id": 22, "t": 2, "paper": "R", "label": "interrelated", "pos": "adj.", "core": "interrelated", "pron": "in-ter-ri-LEY-tid", "uz": "o'zaro bog'liq", "ex": "Sleep and mood are interrelated: no sleep, no smile."}, {"id": 23, "t": 2, "paper": "R", "label": "precedent", "pos": "n.", "core": "precedent", "pron": "PRE-si-dent", "uz": "pretsedent (oldingi namuna)", "ex": "Mom let me stay up once; now it's a precedent!"}, {"id": 24, "t": 2, "paper": "R", "label": "unhindered", "pos": "adj.", "core": "unhindered", "pron": "an-HIN-derd", "uz": "to'siqsiz, erkin", "ex": "Unhindered by homework, I ran to the kitchen."}, {"id": 25, "t": 2, "paper": "R", "label": "extract", "pos": "v.", "core": "extract", "pron": "ik-STRAKT", "uz": "ajratib olmoq; ekstrakt", "ex": "Dentists extract teeth; I extract snacks from the fridge."}, {"id": 26, "t": 2, "paper": "R", "label": "ores", "pos": "n.", "core": "ores", "pron": "oorz", "uz": "rudalar, ma'danlar", "ex": "Miners dig for ores; I dig for coins in the sofa."}, {"id": 27, "t": 2, "paper": "R", "label": "debated", "pos": "v.", "core": "debated", "pron": "di-BEY-tid", "uz": "muhokama qilingan, bahslashilgan", "ex": "We debated for an hour about who ate the last cookie."}, {"id": 28, "t": 2, "paper": "R", "label": "fairly certain", "pos": "phr.", "core": "fairly certain", "pron": "FE-er-li SER-tn", "uz": "ancha aniq, deyarli shubhasiz", "ex": "I'm fairly certain I left my keys in the fridge."}, {"id": 29, "t": 2, "paper": "R", "label": "meteors", "pos": "n.", "core": "meteors", "pron": "MEE-tee-erz", "uz": "meteorlar", "ex": "We wished on the meteors, mostly for free pizza."}, {"id": 30, "t": 2, "paper": "R", "label": "alloys", "pos": "n.", "core": "alloys", "pron": "A-loyz", "uz": "qotishmalar", "ex": "Steel and bronze are alloys, not magic."}, {"id": 31, "t": 3, "paper": "R", "label": "talked incessantly", "pos": "phr.", "core": "talked incessantly", "pron": "TOKT in-SE-sent-li", "uz": "to'xtovsiz / tinimsiz gapirdi", "ex": "He talked incessantly about his cat for three hours."}, {"id": 32, "t": 3, "paper": "R", "label": "manned flight", "pos": "phr.", "core": "manned flight", "pron": "mand flayt", "uz": "boshqariladigan parvoz", "ex": "The first manned flight lasted 12 seconds; my nap lasts longer."}, {"id": 33, "t": 3, "paper": "R", "label": "glider pilots", "pos": "phr.", "core": "glider pilots", "pron": "GLAY-der PAY-lets", "uz": "planer uchuvchilari", "ex": "Glider pilots have no engine, only courage and snacks."}, {"id": 34, "t": 3, "paper": "R", "label": "worked harmoniously", "pos": "phr.", "core": "worked harmoniously", "pron": "vorkt har-MOU-ni-es-li", "uz": "hamjihatlikda ishladi", "ex": "We worked harmoniously until someone touched the thermostat."}, {"id": 35, "t": 3, "paper": "R", "label": "marshy plateau", "pos": "phr.", "core": "marshy plateau", "pron": "MAR-shi ple-TOU", "uz": "botqoqlashgan yassi tog'lik", "ex": "My boots died on that marshy plateau."}, {"id": 36, "t": 3, "paper": "R", "label": "inadequate", "pos": "adj.", "core": "inadequate", "pron": "in-A-di-kwet", "uz": "yetarli bo'lmagan; qoniqarsiz", "ex": "One biscuit for ten guests? That's inadequate!"}, {"id": 37, "t": 3, "paper": "R", "label": "enough combustibles", "pos": "phr.", "core": "enough combustibles", "pron": "i-NAF kem-BAS-te-blz", "uz": "yetarli yonuvchan moddalar", "ex": "Dad packed enough combustibles to burn down the whole camp."}, {"id": 38, "t": 3, "paper": "R", "label": "empress", "pos": "n.", "core": "empress", "pron": "EM-pres", "uz": "imperatritsa", "ex": "The empress ruled her kingdom and the TV remote."}, {"id": 39, "t": 3, "paper": "R", "label": "persuaded", "pos": "v.", "core": "persuaded", "pron": "per-SWEY-did", "uz": "ko'ndirilgan, ishontirilgan", "ex": "My friend persuaded me to try spicy noodles. Big mistake."}, {"id": 40, "t": 3, "paper": "R", "label": "mansion built", "pos": "phr.", "core": "mansion built", "pron": "MAN-shn bilt", "uz": "qurilgan hashamatli uy / saroy", "ex": "The mansion built on the hill has 14 bathrooms."}, {"id": 41, "t": 3, "paper": "R", "label": "reflected obliquely", "pos": "phr.", "core": "reflected obliquely", "pron": "ri-FLEK-tid e-BLIIK-li", "uz": "qiya / burchak ostida aks etgan", "ex": "The sun reflected obliquely off my phone into my eyes."}, {"id": 42, "t": 3, "paper": "R", "label": "boosted", "pos": "v.", "core": "boosted", "pron": "BUU-stid", "uz": "kuchaytirilgan, oshirilgan", "ex": "One compliment boosted my mood for the whole week."}, {"id": 43, "t": 3, "paper": "R", "label": "institutions", "pos": "n.", "core": "institutions", "pron": "in-sti-TYUU-shnz", "uz": "institutlar, muassasalar", "ex": "Banks and universities are institutions; my sofa is one too."}, {"id": 44, "t": 3, "paper": "R", "label": "obtained special privileges", "pos": "phr.", "core": "obtained special privileges", "pron": "eb-TEYND SPE-shl PRI-vi-li-jiz", "uz": "maxsus imtiyozlarga ega bo'ldi", "ex": "The VIP obtained special privileges: a free fries refill."}, {"id": 45, "t": 3, "paper": "R", "label": "existing regimes", "pos": "phr.", "core": "existing regimes", "pron": "ig-ZIS-ting rey-ZHIIMZ", "uz": "mavjud tuzumlar / rejimlar", "ex": "Rebels argued against the existing regimes in history class."}, {"id": 46, "t": 4, "paper": "R", "label": "nobility and gentry", "pos": "phr.", "core": "nobility and gentry", "pron": "nou-BI-li-ti end JEN-tri", "uz": "zodagonlar va mulkdor tabaqa", "ex": "Nobility and gentry never carried their own bags."}, {"id": 47, "t": 4, "paper": "R", "label": "livelihood", "pos": "n.", "core": "livelihood", "pron": "LAYV-li-hud", "uz": "tirikchilik, kun ko'rish vositasi", "ex": "Fishing is his livelihood and also his only hobby."}, {"id": 48, "t": 4, "paper": "R", "label": "apprentice", "pos": "n.", "core": "apprentice", "pron": "e-PREN-tis", "uz": "shogird, hunar o'rganuvchi", "ex": "The apprentice baker burned the bread on day one."}, {"id": 49, "t": 4, "paper": "R", "label": "swamp", "pos": "n.", "core": "swamp", "pron": "swahmp", "uz": "botqoqlik", "ex": "Shrek's house is in a swamp, and he loves it."}, {"id": 50, "t": 4, "paper": "R", "label": "sheets upon", "pos": "phr.", "core": "sheets upon", "pron": "shiits e-PON", "uz": "...ustiga varaqlar", "ex": "Sheets upon sheets of homework landed on my desk."}, {"id": 51, "t": 4, "paper": "R", "label": "more akin", "pos": "phr.", "core": "more akin", "pron": "moor e-KIN", "uz": "ko'proq o'xshash / yaqin", "ex": "My cat is more akin to a boss than a pet."}, {"id": 52, "t": 4, "paper": "R", "label": "mulberry", "pos": "n.", "core": "mulberry", "pron": "MAL-be-ri", "uz": "tut (daraxti/mevasi)", "ex": "Grandma's mulberry tree turned my shirt purple."}, {"id": 53, "t": 4, "paper": "R", "label": "smooth fibrous", "pos": "phr.", "core": "smooth fibrous", "pron": "smuudh FAY-bres", "uz": "silliq tolali", "ex": "This smooth fibrous paper feels like a soft cloud."}, {"id": 54, "t": 4, "paper": "R", "label": "being utilised", "pos": "phr.", "core": "being utilised", "pron": "BII-ing YUU-ti-layzd", "uz": "foydalanilayotgan, qo'llanilayotgan", "ex": "Is the gym card being utilised? Only by dust."}, {"id": 55, "t": 4, "paper": "R", "label": "readier", "pos": "adj.", "core": "readier", "pron": "RE-di-er", "uz": "tayyorroq", "ex": "I'm readier for pizza than for the exam."}, {"id": 56, "t": 4, "paper": "R", "label": "pulped rags", "pos": "phr.", "core": "pulped rags", "pron": "palpt ragz", "uz": "maydalab xamir qilingan latta-puttalar", "ex": "Old pulped rags once became the pages of a book."}, {"id": 57, "t": 4, "paper": "R", "label": "papermaking staples", "pos": "phr.", "core": "papermaking staples", "pron": "PEY-per-mey-king STEY-plz", "uz": "qog'oz ishlab chiqarish xomashyosi", "ex": "Rags and wood were the papermaking staples."}, {"id": 58, "t": 4, "paper": "R", "label": "wood pulp", "pos": "n.", "core": "wood pulp", "pron": "wud palp", "uz": "yog'och xamiri, sellyuloza", "ex": "Your notebook is basically flat wood pulp."}, {"id": 59, "t": 4, "paper": "R", "label": "throughout", "pos": "prep.", "core": "throughout", "pron": "thru-AUT", "uz": "butun davomida, hamma joyda", "ex": "I yawned throughout the whole movie."}, {"id": 60, "t": 4, "paper": "R", "label": "unconscious", "pos": "adj.", "core": "unconscious", "pron": "an-KON-shes", "uz": "ongsiz, hushsiz, beixtiyor", "ex": "I ate the whole cake in an unconscious trance."}, {"id": 61, "t": 5, "paper": "R", "label": "stems", "pos": "v.", "core": "stems", "pron": "stemz", "uz": "kelib chiqadi; poyalar", "ex": "My fear of spiders stems from one big hairy surprise."}, {"id": 62, "t": 5, "paper": "R", "label": "instinct", "pos": "n.", "core": "instinct", "pron": "IN-stinkt", "uz": "instinkt, ichki tuyg'u", "ex": "My instinct said \"run\" when I saw the bill."}, {"id": 63, "t": 5, "paper": "R", "label": "starting depth", "pos": "phr.", "core": "starting depth", "pron": "STAR-ting depth", "uz": "boshlang'ich chuqurlik", "ex": "Divers check their starting depth before every dive."}, {"id": 64, "t": 5, "paper": "R", "label": "compelling case", "pos": "phr.", "core": "compelling case", "pron": "kem-PE-ling keys", "uz": "ishonarli dalil, asosli holat", "ex": "I made a compelling case for a pet dragon. Mom said no."}, {"id": 65, "t": 5, "paper": "R", "label": "forces one", "pos": "phr.", "core": "forces one", "pron": "FOR-siz van", "uz": "biror narsaga majbur qiladi", "ex": "Rain forces one to stay home and binge series."}, {"id": 66, "t": 5, "paper": "R", "label": "bequeathed", "pos": "v.", "core": "bequeathed", "pron": "bi-KWIIDHD", "uz": "vasiyat qilib qoldirilgan", "ex": "Grandpa bequeathed me his old hat and his bad jokes."}, {"id": 67, "t": 5, "paper": "R", "label": "who had", "pos": "phr.", "core": "who had", "pron": "huu had", "uz": "ega bo'lgan", "ex": "The man who had the key lost it again."}, {"id": 68, "t": 5, "paper": "R", "label": "classifications", "pos": "n.", "core": "classifications", "pron": "kla-si-fi-KEY-shnz", "uz": "tasniflar, turkumlar", "ex": "Whales and fish need different classifications."}, {"id": 69, "t": 5, "paper": "R", "label": "outstanding contributions", "pos": "phr.", "core": "outstanding contributions", "pron": "aut-STAN-ding kahn-tri-BYUU-shnz", "uz": "ulkan / favqulodda hissalar", "ex": "Her outstanding contributions to the group chat: memes only."}, {"id": 70, "t": 5, "paper": "R", "label": "parliament", "pos": "n.", "core": "parliament", "pron": "PAR-le-ment", "uz": "parlament", "ex": "Parliament debated for hours about school lunch."}, {"id": 71, "t": 5, "paper": "R", "label": "officiating", "pos": "v.", "core": "officiating", "pron": "e-FI-shi-ey-ting", "uz": "rasmiy vazifani bajarayotgan", "ex": "Dad was officiating at the wedding and forgot the names."}, {"id": 72, "t": 5, "paper": "R", "label": "appropriate tribute", "pos": "phr.", "core": "appropriate tribute", "pron": "e-PROU-pri-et TRI-byuut", "uz": "munosib ehtirom", "ex": "Cake is an appropriate tribute to a birthday hero."}, {"id": 73, "t": 5, "paper": "R", "label": "anniversary", "pos": "n.", "core": "anniversary", "pron": "a-ni-VER-se-ri", "uz": "yillik sana, yubiley", "ex": "He forgot their anniversary and bought 100 roses."}, {"id": 74, "t": 5, "paper": "R", "label": "symphony", "pos": "n.", "core": "symphony", "pron": "SIM-fe-ni", "uz": "simfoniya", "ex": "Snoring in stereo is my family's morning symphony."}, {"id": 75, "t": 5, "paper": "R", "label": "candidates", "pos": "n.", "core": "candidates", "pron": "KAN-di-deyts", "uz": "nomzodlar", "ex": "Five candidates wanted the job; one brought cookies."}, {"id": 76, "t": 5, "paper": "R", "label": "nominated", "pos": "v.", "core": "nominated", "pron": "NAH-mi-ney-tid", "uz": "ko'rsatilgan, tayinlangan", "ex": "They nominated me for \"Best Napper of the Year\"."}, {"id": 77, "t": 6, "paper": "R", "label": "provision of health", "pos": "phr.", "core": "provision of health", "pron": "pre-VI-zhn ov helth", "uz": "sog'liqni saqlash (ta'minlash)", "ex": "The provision of health care should be free for everyone."}, {"id": 78, "t": 6, "paper": "R", "label": "merely", "pos": "adv.", "core": "merely", "pron": "MIR-li", "uz": "shunchaki, faqatgina", "ex": "It was merely a small spider, said no one calmly."}, {"id": 79, "t": 6, "paper": "R", "label": "specious", "pos": "adj.", "core": "specious", "pron": "SPII-shes", "uz": "sirtdan to'g'ri, aslida yolg'on", "ex": "His specious excuse: \"the wifi ate my homework\"."}, {"id": 80, "t": 6, "paper": "R", "label": "dine", "pos": "v.", "core": "dine", "pron": "dayn", "uz": "kechki ovqat yemoq", "ex": "Tonight we dine somewhere fancy, so no hoodies."}, {"id": 81, "t": 6, "paper": "R", "label": "timidly guessed", "pos": "phr.", "core": "timidly guessed", "pron": "TI-mid-li gest", "uz": "tortinib taxmin qildi", "ex": "He timidly guessed the answer and, shockingly, was right."}, {"id": 82, "t": 6, "paper": "R", "label": "breakage", "pos": "n.", "core": "breakage", "pron": "BREY-kij", "uz": "sinish, buzilish", "ex": "Breakage of the vase was \"totally the cat's fault\"."}, {"id": 83, "t": 6, "paper": "R", "label": "unperturbed", "pos": "adj.", "core": "unperturbed", "pron": "an-per-TERBD", "uz": "xotirjam, bezovta bo'lmagan", "ex": "Unperturbed by the earthquake, he kept eating noodles."}, {"id": 84, "t": 6, "paper": "R", "label": "dispassionately", "pos": "adv.", "core": "dispassionately", "pron": "dis-PA-she-net-li", "uz": "xolis, ehtiroslarsiz", "ex": "The judge dispassionately watched the pie fight."}, {"id": 85, "t": 6, "paper": "R", "label": "encumbered", "pos": "adj.", "core": "encumbered", "pron": "in-KAM-berd", "uz": "og'irlashgan, yuklangan", "ex": "Encumbered by six shopping bags, she could not wave."}, {"id": 86, "t": 6, "paper": "R", "label": "tamely", "pos": "adv.", "core": "tamely", "pron": "TEYM-li", "uz": "bo'ysunuvchanlik bilan, yuvoshlik bilan", "ex": "The lion followed the trainer tamely, for snacks."}, {"id": 87, "t": 6, "paper": "R", "label": "bashfully", "pos": "adv.", "core": "bashfully", "pron": "BASH-fe-li", "uz": "uyalib, tortinib", "ex": "She bashfully hid behind her menu when he waved."}, {"id": 88, "t": 6, "paper": "R", "label": "clamorous", "pos": "adj.", "core": "clamorous", "pron": "KLA-me-res", "uz": "shovqinli, g'ovur-g'uvur", "ex": "The cafeteria is clamorous at lunch, like a zoo."}, {"id": 89, "t": 6, "paper": "R", "label": "recyclable", "pos": "adj.", "core": "recyclable", "pron": "ri-SAY-kle-bl", "uz": "qayta ishlanadigan", "ex": "This bottle is recyclable; my excuses are not."}, {"id": 90, "t": 6, "paper": "R", "label": "indispensable", "pos": "adj.", "core": "indispensable", "pron": "in-dis-PEN-se-bl", "uz": "zarur, ajralmas", "ex": "My phone charger is absolutely indispensable."}, {"id": 91, "t": 6, "paper": "R", "label": "indicative", "pos": "adj.", "core": "indicative", "pron": "in-DI-ke-tiv", "uz": "ko'rsatuvchi, dalolat beruvchi", "ex": "Dark clouds are indicative of rain and ruined hair."}, {"id": 92, "t": 7, "paper": "R", "label": "tombs served", "pos": "phr.", "core": "tombs served", "pron": "tuumz survd", "uz": "maqbaralar xizmat qilgan", "ex": "Ancient tombs served as homes for kings after death."}, {"id": 93, "t": 7, "paper": "R", "label": "material possessions", "pos": "phr.", "core": "material possessions", "pron": "me-TIR-i-el pe-ZE-shnz", "uz": "moddiy boyliklar", "ex": "Material possessions can't buy a good night's sleep."}, {"id": 94, "t": 7, "paper": "R", "label": "glory", "pos": "n.", "core": "glory", "pron": "GLO-ri", "uz": "shon-shuhrat, ulug'vorlik", "ex": "He wanted glory but only got a free sandwich."}, {"id": 95, "t": 7, "paper": "R", "label": "buried", "pos": "v.", "core": "buried", "pron": "BE-rid", "uz": "ko'milgan, dafn etilgan", "ex": "My dog buried my sock in the garden again."}, {"id": 96, "t": 7, "paper": "R", "label": "long funeral", "pos": "phr.", "core": "long funeral", "pron": "long FYUU-ne-rel", "uz": "uzoq davom etgan dafn marosimi", "ex": "The long funeral had ten speeches and no snacks."}, {"id": 97, "t": 7, "paper": "R", "label": "magnificence", "pos": "n.", "core": "magnificence", "pron": "mag-NI-fi-sens", "uz": "ulug'vorlik, hashamat", "ex": "We gasped at the magnificence of the golden palace."}, {"id": 98, "t": 7, "paper": "R", "label": "mariner", "pos": "n.", "core": "mariner", "pron": "MA-ri-ner", "uz": "dengizchi, kemachi", "ex": "The old mariner told stories about a talking fish."}, {"id": 99, "t": 7, "paper": "R", "label": "participated", "pos": "v.", "core": "participated", "pron": "par-TI-si-pey-tid", "uz": "ishtirok etdi, qatnashdi", "ex": "I participated in the contest and won a plastic trophy."}, {"id": 100, "t": 7, "paper": "R", "label": "persuade", "pos": "v.", "core": "persuade", "pron": "per-SWEYD", "uz": "ishontirmoq, ko'ndirmoq", "ex": "Can I persuade you to share your fries?"}, {"id": 101, "t": 7, "paper": "R", "label": "inasmuch", "pos": "conj.", "core": "inasmuch", "pron": "in-ez-MACH", "uz": "chunki, shu jihatdan", "ex": "I'm happy, inasmuch as Friday is tomorrow."}, {"id": 102, "t": 7, "paper": "R", "label": "residing", "pos": "v.", "core": "residing", "pron": "ri-ZAY-ding", "uz": "yashayotgan, istiqomat qilayotgan", "ex": "A tiny mouse is residing under my bed rent-free."}, {"id": 103, "t": 7, "paper": "R", "label": "flock", "pos": "n.", "core": "flock", "pron": "flahk", "uz": "poda, suruv, gala; to'planmoq", "ex": "A flock of pigeons attacked my sandwich."}, {"id": 104, "t": 7, "paper": "R", "label": "straightforwardly", "pos": "adv.", "core": "straightforwardly", "pron": "streyt-FOR-werd-li", "uz": "to'g'ridan-to'g'ri, ochiq-oydin", "ex": "She straightforwardly said, \"Your song is awful.\""}, {"id": 105, "t": 7, "paper": "R", "label": "domination", "pos": "n.", "core": "domination", "pron": "do-mi-NEY-shn", "uz": "hukmronlik, ustunlik", "ex": "Cats want world domination, starting with your sofa."}, {"id": 106, "t": 7, "paper": "R", "label": "prone", "pos": "adj.", "core": "prone", "pron": "proun", "uz": "moyil, beriluvchan", "ex": "I'm prone to falling asleep in boring lessons."}, {"id": 107, "t": 8, "paper": "R", "label": "elegant", "pos": "adj.", "core": "elegant", "pron": "E-li-gent", "uz": "nafis, didli, ko'rkam", "ex": "An elegant swan walked past, then chased me."}, {"id": 108, "t": 8, "paper": "R", "label": "permanently", "pos": "adv.", "core": "permanently", "pron": "PER-me-nent-li", "uz": "doimiy ravishda, butunlay", "ex": "My brother permanently lives in the bathroom."}, {"id": 109, "t": 8, "paper": "R", "label": "reputation", "pos": "n.", "core": "reputation", "pron": "re-pyu-TEY-shn", "uz": "obro'-e'tibor, nom", "ex": "My reputation is ruined: I sang in the lift."}, {"id": 110, "t": 8, "paper": "R", "label": "perpetual", "pos": "adj.", "core": "perpetual", "pron": "per-PE-chu-el", "uz": "abadiy, uzluksiz", "ex": "My room is in a state of perpetual chaos."}, {"id": 111, "t": 8, "paper": "R", "label": "daring", "pos": "adj.", "core": "daring", "pron": "DER-ing", "uz": "jasur, botir", "ex": "A daring squirrel stole a chip from my hand."}, {"id": 112, "t": 8, "paper": "R", "label": "intrepid", "pos": "adj.", "core": "intrepid", "pron": "in-TRE-pid", "uz": "qo'rqmas, dovyurak", "ex": "The intrepid kid jumped into the cold lake in December."}, {"id": 113, "t": 8, "paper": "R", "label": "versatile", "pos": "adj.", "core": "versatile", "pron": "VER-se-tayl", "uz": "ko'p qirrali", "ex": "Plov is versatile: lunch, dinner, and midnight snack."}, {"id": 114, "t": 8, "paper": "R", "label": "fluorescent", "pos": "adj.", "core": "fluorescent", "pron": "flo-RE-snt", "uz": "fluoressent, yorug' nurli", "ex": "My fluorescent socks glow brighter than my future."}, {"id": 115, "t": 8, "paper": "R", "label": "agues", "pos": "n.", "core": "agues", "pron": "EY-gyuuz", "uz": "bezgak", "ex": "Old books say agues made people shiver in bed."}, {"id": 116, "t": 8, "paper": "R", "label": "dressed", "pos": "adj.", "core": "dressed", "pron": "drest", "uz": "kiyingan, bezatilgan", "ex": "He dressed as a banana and nobody asked why."}, {"id": 117, "t": 8, "paper": "R", "label": "blues music", "pos": "phr.", "core": "blues music", "pron": "bluuz MYUU-zik", "uz": "blyuz musiqasi", "ex": "Blues music sounds sad but feels cool."}, {"id": 118, "t": 8, "paper": "R", "label": "cane and cotton", "pos": "phr.", "core": "cane and cotton", "pron": "keyn end KAH-tn", "uz": "qamish va paxta", "ex": "Farmers grew cane and cotton under the hot sun."}, {"id": 119, "t": 8, "paper": "R", "label": "superiority", "pos": "n.", "core": "superiority", "pron": "su-pi-ri-O-ri-ti", "uz": "ustunlik, afzallik", "ex": "My cat's look says: \"I feel superiority, human.\""}, {"id": 120, "t": 8, "paper": "R", "label": "intestinal", "pos": "adj.", "core": "intestinal", "pron": "in-TES-ti-nl", "uz": "ichakka oid, ichak", "ex": "Spicy noodles gave me an intestinal surprise."}, {"id": 121, "t": 8, "paper": "R", "label": "healed injuries", "pos": "phr.", "core": "healed injuries", "pron": "hiild IN-je-riz", "uz": "bitgan, tuzalgan jarohatlar", "ex": "Healed injuries still itch when it rains."}];
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick1=a=>a[Math.random()*a.length|0];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="pet-word-quest-v1";
+let S={mode:"all",sel:[],len:10,xp:0,days:0,last:"",best:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const hasTTS="speechSynthesis" in window;
+let usV=null;
+function pickUS(){if(!hasTTS)return;const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang));if(!vs.length)return;usV=null;for(const r of [/Google US English/i,/Aria|Jenny|Ava|Samantha|Allison|Zira|Guy|Alex/i]){usV=vs.find(v=>r.test(v.name));if(usV)break}usV=usV||vs[0]}
+if(hasTTS){pickUS();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",pickUS)}
+
+/* ---------- word data helpers ---------- */
+const STOP=new Set(["qilmoq","bermoq","etmoq","bolmoq"]);
+const stems=t=>new Set(t.toLowerCase().replace(/[‘’'`]/g,"").split(/[^a-zö]+/).filter(x=>x.length>=3&&!STOP.has(x)).map(x=>x.slice(0,5)));
+W.forEach(w=>{
+  w.stem=stems(w.uz);w.cloze=null;
+  const ph=w.ex.match(new RegExp("\\b"+w.core.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i"));
+  if(ph)w.cloze=w.ex.replace(ph[0],"_____");else
+  if(!/\s/.test(w.core)&&w.core.length>=4){
+    const st=w.core.slice(0,Math.max(4,w.core.length-2)).toLowerCase();
+    const m=w.ex.match(new RegExp("\\b("+st+"[a-z]*)","i"));
+    if(m)w.cloze=w.ex.replace(m[0],"_____");
+  }
+});
+function distractors(w,n,kind){
+  const pool=shuffle(W.filter(x=>x.id!==w.id&&(kind!=="en"||(x.core.toLowerCase().slice(0,4)!==w.core.toLowerCase().slice(0,4)&&(/\s/.test(x.core)===/\s/.test(w.core))))));
+  pool.sort((a,b)=>(b.pos===w.pos)-(a.pos===w.pos));
+  const out=[],seen=new Set(w.stem);
+  for(const x of pool){
+    if(kind==="uz"){const st=[...x.stem];if(!st.length||st.some(t=>seen.has(t)))continue;st.forEach(t=>seen.add(t))}
+    out.push(x);if(out.length===n)break;
+  }
+  return out;
+}
+
+/* ---------- audio: synthesised music, effects and cheers ---------- */
+const A={music:true,sfx:true,voice:true};
+try{Object.assign(A,JSON.parse(localStorage.getItem(KEY+"-audio")))}catch(e){}
+let ac=null,mG,sG;
+function initAudio(){
+  if(!ac){try{const C=window.AudioContext||window.webkitAudioContext;ac=new C();const out=ac.createGain();out.gain.value=.85;out.connect(ac.destination);
+    mG=ac.createGain();mG.gain.value=.17;mG.connect(out);sG=ac.createGain();sG.gain.value=.55;sG.connect(out);window._out=out}catch(e){ac=null}}
+  if(ac&&ac.state==="suspended")ac.resume();
+}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,initAudio,{capture:true,passive:true}));
+const MIDI=m=>440*Math.pow(2,(m-69)/12);
+function tone(f,t,d,type="sine",v=.2,dest=sG,slide){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);
+}
+let nb=null;
+function noise(t,d,v,freq,dest=sG,type="bandpass"){
+  if(!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type=type;f.frequency.value=freq;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*.5);s.stop(t+d+.02);
+}
+function say(text,pitch=1.2){
+  if(!A.voice||!hasTTS)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(usV)u.voice=usV;u.rate=1.1;u.pitch=pitch;speechSynthesis.speak(u)}catch(e){}
+}
+function speak(text,rate=.85){   // pronunciation: always available, independent of the cheer switch
+  if(!hasTTS)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(usV)u.voice=usV;u.rate=rate;speechSynthesis.speak(u)}catch(e){}
+}
+const PRAISE=["Great!","Awesome!","Excellent!","Perfect!","Brilliant!","You rock!","Nice one!","Super!"];
+const OOPS=["Oops! Almost!","Don't worry!","You'll get it!","Next time!"];
+const SFX={
+  ok(){if(A.sfx&&ac){const t=ac.currentTime;[72,76,79,84].forEach((m,i)=>tone(MIDI(m),t+i*.06,.2,"triangle",.22))}},
+  bad(){if(A.sfx&&ac){const t=ac.currentTime;[55,54,53,52].forEach((m,i)=>tone(MIDI(m),t+i*.28,i===3?.7:.26,"sawtooth",.09,sG,MIDI(m)*(i===3?.94:.98)))}},
+  tap(){if(A.sfx&&ac)tone(660,ac.currentTime,.07,"triangle",.14)},
+  combo(n){if(A.sfx&&ac){const t=ac.currentTime;for(let i=0;i<3;i++)tone(MIDI(76+i*4+Math.min(n,8)),t+i*.07,.18,"square",.08)}},
+  pop(){if(A.sfx&&ac){const t=ac.currentTime;noise(t,.3,.3,800);tone(200,t,.25,"sine",.25,sG,50)}},
+  win(){
+    if(A.sfx&&ac){const t=ac.currentTime;
+      [[72,0,.18],[72,.2,.18],[72,.4,.18],[76,.6,.3],[79,.9,.2],[84,1.15,.9]].forEach(([m,d,l])=>{tone(MIDI(m),t+d,l,"square",.1);tone(MIDI(m-12),t+d,l,"triangle",.18)});
+      [60,64,67,72].forEach(m=>tone(MIDI(m),t+1.15,1.4,"triangle",.14));
+      for(let i=0;i<90;i++)noise(t+1.2+Math.random()*4,.05+Math.random()*.05,.12,1500+Math.random()*2500);
+    }
+  }
+};
+const CH=[[60,64,67],[67,71,74],[57,60,64],[53,57,60]],ROOT=[36,43,33,29],PENT=[72,74,76,79,81,84];
+const M={on:false,step:0,next:0,timer:0};
+function sched(){
+  if(!ac||!M.on)return;
+  while(M.next<ac.currentTime+.25){
+    const t=M.next,s=M.step%32,bar=(s>>3)&3,i=s&7,ch=CH[bar];
+    if(i%4===0)tone(MIDI(ROOT[bar]),t,.45,"triangle",.5,mG);
+    tone(MIDI(ch[[0,1,2,1,2,1,0,1][i]]+12),t,.22,"sine",.22,mG);
+    if(i&1)noise(t,.04,.05,7000,mG,"highpass");
+    if(!(i&1)&&Math.random()<.5)tone(MIDI(pick1(PENT)),t,.32,"triangle",.14,mG);
+    M.next+=60/108/2;M.step++;
+  }
+}
+function startMusic(){if(!ac||!A.music||M.on)return;M.on=true;M.step=0;M.next=ac.currentTime+.1;mG.gain.cancelScheduledValues(ac.currentTime);mG.gain.setValueAtTime(.17,ac.currentTime);clearInterval(M.timer);M.timer=setInterval(sched,80);sched()}
+function stopMusic(){M.on=false;clearInterval(M.timer);if(ac){mG.gain.cancelScheduledValues(ac.currentTime);mG.gain.setTargetAtTime(0,ac.currentTime,.15)}}
+const bar=el("div");bar.id="audiobar";
+[["🎵","music","Music"],["🔊","sfx","Sound effects"],["🗣️","voice","Voice cheers"]].forEach(([ic,k,tt])=>{
+  const b=el("button","",ic);b.title=tt;b.dataset.k=k;
+  b.onclick=e=>{initAudio();A[k]=!A[k];try{localStorage.setItem(KEY+"-audio",JSON.stringify(A))}catch(x){}
+    if(k==="music"){if(A.music&&L&&$("#lesson").classList.contains("on"))startMusic();else if(!A.music)stopMusic()}
+    if(k==="voice"&&!A.voice&&hasTTS)speechSynthesis.cancel();
+    drawAudio();b.blur()};
+  bar.append(b)});
+function drawAudio(){bar.querySelectorAll("button").forEach(b=>b.classList.toggle("off",!A[b.dataset.k]))}
+drawAudio();
+
+/* ---------- Tigi the tiger (original character, drawn in SVG) ---------- */
+const TIGER=`<svg viewBox="0 0 200 200" aria-hidden="true">
+<g class="paws"><ellipse cx="24" cy="150" rx="17" ry="22" fill="#ffa733" stroke="#c96f12" stroke-width="4" transform="rotate(-25 24 150)"/><ellipse cx="176" cy="150" rx="17" ry="22" fill="#ffa733" stroke="#c96f12" stroke-width="4" transform="rotate(25 176 150)"/><path d="M14 146h16M170 146h16" stroke="#7a3b0a" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="46" cy="52" r="24" fill="#ffa733" stroke="#c96f12" stroke-width="4"/><circle cx="46" cy="54" r="12" fill="#ffd4a0"/>
+<circle cx="154" cy="52" r="24" fill="#ffa733" stroke="#c96f12" stroke-width="4"/><circle cx="154" cy="54" r="12" fill="#ffd4a0"/>
+<ellipse cx="100" cy="108" rx="72" ry="64" fill="#ffa733" stroke="#c96f12" stroke-width="4"/>
+<g stroke="#7a3b0a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M100 46v20"/><path d="M82 50q4 12 7 20"/><path d="M118 50q-4 12-7 20"/><path d="M32 100l17 5"/><path d="M34 120l17-3"/><path d="M168 100l-17 5"/><path d="M166 120l-17-3"/></g>
+<ellipse cx="100" cy="132" rx="36" ry="28" fill="#fff6e8"/>
+<path d="M89 112h22l-11 13z" fill="#e0566b"/><path d="M100 125v8" stroke="#7a3b0a" stroke-width="4" stroke-linecap="round"/>
+<g class="mo-smile"><path d="M80 138q20 20 40 0" fill="none" stroke="#7a3b0a" stroke-width="4.5" stroke-linecap="round"/></g>
+<g class="mo-open"><path d="M80 136q20 34 40 0z" fill="#8a2430" stroke="#7a3b0a" stroke-width="4" stroke-linejoin="round"/><path d="M90 150q10 9 20 0q-10-6-20 0z" fill="#ff8aa0"/></g>
+<g class="mo-sad"><path d="M82 150q18-18 36 0" fill="none" stroke="#7a3b0a" stroke-width="4.5" stroke-linecap="round"/></g>
+<g class="eo"><circle cx="70" cy="98" r="11" fill="#fff"/><circle cx="130" cy="98" r="11" fill="#fff"/><circle cx="72" cy="100" r="6" fill="#2b1608"/><circle cx="128" cy="100" r="6" fill="#2b1608"/><circle cx="74" cy="97" r="2" fill="#fff"/><circle cx="130" cy="97" r="2" fill="#fff"/></g>
+<g class="eh" fill="none" stroke="#2b1608" stroke-width="6" stroke-linecap="round"><path d="M58 102q12-16 24 0"/><path d="M118 102q12-16 24 0"/></g>
+<g class="es"><circle cx="70" cy="102" r="10" fill="#fff"/><circle cx="130" cy="102" r="10" fill="#fff"/><circle cx="70" cy="106" r="5.5" fill="#2b1608"/><circle cx="130" cy="106" r="5.5" fill="#2b1608"/><path d="M56 86l24 8M144 86l-24 8" stroke="#7a3b0a" stroke-width="5" stroke-linecap="round"/></g>
+<path class="tear" d="M80 112q-6 10 0 14q6-4 0-14z" fill="#5cc8ff"/>
+<g class="spark" fill="#ffd400"><path d="M30 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M172 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+</svg>`;
+function mascot(box,mood="idle"){box.innerHTML='<div class="m" data-mood="'+mood+'">'+TIGER+'</div>';return box.firstChild}
+function mood(box,m){const e=box.firstChild;if(!e)return;e.dataset.mood="idle";void e.offsetWidth;e.dataset.mood=m;if(m==="happy"||m==="cheer")setTimeout(()=>{if(e.dataset.mood===m)e.dataset.mood="idle"},m==="cheer"?2200:800)}
+function say2(bub,text){bub.textContent=text;bub.classList.remove("pop");void bub.offsetWidth;bub.classList.add("pop")}
+
+/* ---------- effects canvas ---------- */
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],raf=0,fxEnd=0,nextShot=0;
+const COL=["#58cc02","#ffc800","#ff9600","#1cb0f6","#ff4b4b","#ce82ff"];
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",size);size();
+function burst(x,y,n=60,g=.07){const c=pick1(COL);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=2+Math.random()*5;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:1,d:.014+Math.random()*.012,c:Math.random()<.6?c:pick1(COL),r:2+Math.random()*2.5,g,type:0})}run()}
+function confetti(n=120){for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.4,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,life:1,d:.004,c:pick1(COL),r:5+Math.random()*5,g:.02,rot:Math.random()*6,vr:(Math.random()-.5)*.3,type:1});run()}
+function fireworks(){fxEnd=performance.now()+6000;nextShot=0;confetti(140);burst(innerWidth/2,innerHeight*.3,110)}
+function run(){if(!raf)raf=requestAnimationFrame(loop)}
+function loop(t){
+  raf=0;cx.clearRect(0,0,innerWidth,innerHeight);
+  if(t<fxEnd&&t>nextShot){nextShot=t+420+Math.random()*320;burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.4),60+Math.random()*40|0);SFX.pop();if(Math.random()<.4)confetti(25)}
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+30);
+  for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.life-=p.d;cx.globalAlpha=Math.max(p.life,0);cx.fillStyle=p.c;
+    if(p.type){p.rot+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()}else{cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()}}
+  cx.globalAlpha=1;if(parts.length||t<fxEnd)raf=requestAnimationFrame(loop);else cx.clearRect(0,0,innerWidth,innerHeight);
+}
+function stopFx(){fxEnd=0;parts=[];if(raf)cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,innerWidth,innerHeight)}
+
+/* ---------- screens ---------- */
+function show(id){
+  document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));
+  $(id==="lesson"?"#audioSlotLesson":"#audioSlotHome").append(bar);
+  if(id!=="done")stopFx();
+}
+/* ---------- home ---------- */
+const TESTS=[1,2,3,4,5,6,7,8];
+const rows=new Map();
+function dayStr(d=new Date()){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function liveDays(){const y=new Date();y.setDate(y.getDate()-1);return(S.last===dayStr()||S.last===dayStr(y))?S.days:0}
+function drawStats(){$("#sDays").textContent=liveDays();$("#sXp").textContent=S.xp;$("#sLv").textContent=Math.floor(S.xp/100)+1}
+function selected(){return S.mode==="all"?W:W.filter(w=>S.sel.includes(w.id))}
+function drawHome(){
+  drawStats();
+  $("#mAll").setAttribute("aria-pressed",S.mode==="all");$("#mPick").setAttribute("aria-pressed",S.mode==="pick");
+  $("#allN").textContent=W.length+" words";$("#pickN").textContent=S.sel.length+" selected";
+  $("#picker").hidden=S.mode!=="pick";$("#allNote").hidden=S.mode!=="all";$("#spacer").style.display=S.mode==="all"?"block":"none";
+  rows.forEach((r,id)=>r.classList.toggle("on",S.sel.includes(id)));
+  TESTS.forEach(t=>{const ids=W.filter(w=>w.t===t).map(w=>w.id);$("#chip"+t).classList.toggle("on",ids.every(i=>S.sel.includes(i)))});
+  const n=selected().length;
+  $("#lenOut").textContent=S.len+" questions";
+  $("#start").textContent=n?"Start · "+n+" word"+(n>1?"s":""):"Pick some words";
+  $("#start").disabled=!n;
+}
+function buildPicker(){
+  const chips=$("#chips");
+  TESTS.forEach(t=>{const b=el("button","chip","Test "+t);b.id="chip"+t;b.onclick=()=>{
+    const ids=W.filter(w=>w.t===t).map(w=>w.id);const all=ids.every(i=>S.sel.includes(i));
+    S.sel=all?S.sel.filter(i=>!ids.includes(i)):[...new Set([...S.sel,...ids])];save();drawHome()};chips.append(b)});
+  const list=$("#plist");let lastT=0;
+  W.forEach(w=>{
+    if(w.t!==lastT){lastT=w.t;list.append(el("div","gh","PRACTICE TEST "+w.t))}
+    const r=el("div","wr");r.innerHTML='<div class="ck"></div><div><b>'+esc(w.label)+'</b><span>'+esc(w.uz)+'</span></div>';
+    r.dataset.q=(w.label+" "+w.uz).toLowerCase();
+    r.onclick=()=>{S.sel=S.sel.includes(w.id)?S.sel.filter(i=>i!==w.id):[...S.sel,w.id];save();SFX.tap();drawHome()};
+    rows.set(w.id,r);list.append(r)});
+  $("#search").oninput=e=>{const q=e.target.value.trim().toLowerCase();rows.forEach(r=>r.classList.toggle("hid",!!q&&!r.dataset.q.includes(q)))};
+  $("#selAll").onclick=()=>{S.sel=W.map(w=>w.id);save();drawHome()};
+  $("#selNone").onclick=()=>{S.sel=[];save();drawHome()};
+}
+$("#mAll").onclick=()=>{S.mode="all";save();drawHome();say2($("#heroB"),"All "+W.length+" words, mixed up. Let's go!")};
+$("#mPick").onclick=()=>{S.mode="pick";save();drawHome();say2($("#heroB"),"Tap the words you want to practise!")};
+$("#lm").onclick=()=>{S.len=Math.max(5,S.len-5);save();drawHome()};
+$("#lp").onclick=()=>{S.len=Math.min(30,S.len+5);save();drawHome()};
+$("#heroM").onclick=()=>{mood($("#heroM"),"happy");SFX.ok();say2($("#heroB"),pick1(["Roar! Let's learn!","I love vocabulary!","Tap START!","You're doing great!"]))};
+
+/* ---------- lesson ---------- */
+let L=null;
+const TYPES={mc:3,rev:2,listen:2,cloze:2,build:2,match:1};
+function typeOk(t,w){
+  if(t==="listen")return hasTTS;
+  if(t==="cloze")return !!w.cloze;
+  if(t==="build"){const parts=w.core.split(/\s+/);return parts.length===1?(w.core.length>=3&&w.core.length<=12):parts.length<=4}
+  return true;
+}
+function startLesson(){
+  initAudio();
+  const pool=selected(),ws=shuffle(pool).slice(0,Math.min(S.len,pool.length)),cl=ws.filter(w=>w.cloze);
+  L={q:ws.map(w=>({w,t:"mc"})),clz:shuffle(cl),phase:1,done:0,total:ws.length+cl.length,right:0,wrong:0,combo:0,best:0,xp:0,missed:new Map(),retried:new Set(),cur:null,locked:false};
+  mascot($("#lM"));say2($("#lB"),pick1(["Let's go!","You can do it!","Show me what you know!"]));
+  $("#combo").className="";$("#pfill").style.width="0";
+  show("lesson");startMusic();nextEx();
+}
+function nextEx(){
+  $("#foot").className="";$("#check").disabled=true;
+  if(!L.q.length){
+    if(L.phase===1&&L.clz.length){L.phase=2;L.q=L.clz.map(w=>({w,t:"cloze"}));banner("✍️ Now fill in the sentences!");mood($("#lM"),"happy");say2($("#lB"),"Now the sentences!")}
+    else return finishLesson();
+  }
+  L.cur=L.q.shift();L.locked=false;L.tries=0;
+  $("#pfill").style.width=(L.done/L.total*100)+"%";
+  const q=$("#qArea");q.replaceChildren();q.scrollTop=0;
+  R[L.cur.t](L.cur.w,q);
+}
+const wordCard=w=>{
+  const c=el("div","wcard");c.innerHTML='<button class="spk" aria-label="Listen">🔊</button><div class="wt"><div class="w1">'+esc(w.label)+'</div><div class="pr">'+esc(w.pron)+'</div></div>';
+  c.querySelector(".spk").onclick=()=>speak(w.core);return c};
+function optList(items,onPick){
+  const box=el("div","opts");
+  shuffle(items).forEach((it,i)=>{
+    const b=el("button","opt");b.innerHTML="<i>"+(i+1)+"</i><span>"+esc(it.text)+"</span>";b.type="button";b.dataset.ok=it.ok?"1":"";
+    b.onclick=()=>{if(L.locked)return;L.locked=true;SFX.tap();
+      const ok=!!it.ok;b.classList.add(ok?"ok":"bad");
+      if(!ok)box.querySelector('[data-ok="1"]').classList.add("ok");
+      box.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      const r=b.getBoundingClientRect();answer(ok,L.cur.w,r.left+r.width/2,r.top+r.height/2)};
+    box.append(b)});
+  return box;
+}
+const R={
+  mc(w,q){
+    q.append(el("div","qh","What does this mean?"),wordCard(w));
+    q.append(optList([{text:w.uz,ok:1},...distractors(w,3,"uz").map(d=>({text:d.uz}))]));
+  },
+  rev(w,q){
+    const c=el("div","wcard");c.innerHTML='<div class="wt"><div class="w1" style="font-size:clamp(19px,4.5vh,26px)">'+esc(w.uz)+'</div></div>';
+    q.append(el("div","qh","Which English word is this?"),c);
+    q.append(optList([{text:w.label,ok:1},...distractors(w,3,"en").map(d=>({text:d.label}))]));
+  },
+  listen(w,q){
+    q.append(el("div","qh","Listen and choose the meaning"));
+    const lb=el("div","listenbox");lb.innerHTML='<button class="spk" aria-label="Play">🔊</button><button class="spk slow" aria-label="Slow">🐢</button>';
+    const [p,s]=lb.querySelectorAll("button");p.onclick=()=>speak(w.core,.9);s.onclick=()=>speak(w.core,.5);q.append(lb);
+    q.append(optList([{text:w.uz,ok:1},...distractors(w,3,"uz").map(d=>({text:d.uz}))]));
+    setTimeout(()=>{if(L&&L.cur&&L.cur.w===w&&!L.locked)speak(w.core,.9)},350);
+  },
+  cloze(w,q){
+    q.append(el("div","qh","Fill in the blank"));
+    const s=el("div","sent");s.innerHTML=esc(w.cloze).replace("_____","<u>&nbsp;</u>");q.append(s);
+    const hint=el("div","");hint.style.cssText="font-size:14px;color:#888;font-weight:700";hint.textContent="Hint: "+w.uz;q.append(hint);
+    q.append(optList([{text:w.core,ok:1},...distractors(w,3,"en").map(d=>({text:d.core}))]));
+  },
+  build(w,q){
+    const parts=w.core.split(/\s+/),single=parts.length===1;
+    q.append(el("div","qh",single?"Build the word":"Build the phrase"));
+    const c=el("div","wcard");c.innerHTML='<button class="spk" aria-label="Listen">🔊</button><div class="wt"><div class="w1" style="font-size:clamp(19px,4.5vh,26px)">'+esc(w.uz)+'</div></div>';
+    c.querySelector(".spk").onclick=()=>speak(w.core);q.append(c);
+    const answer=w.core.toLowerCase(),units=single?answer.split(""):parts.map(p=>p.toLowerCase());
+    let extra=[];
+    if(single){const abc="aeioustnrlcdmpbgh".split("").filter(l=>!units.includes(l));extra=shuffle(abc).slice(0,units.length>7?2:3)}
+    else{extra=shuffle(["off","out","up","on","for","about","with","to","in","away","down"].filter(x=>!units.includes(x))).slice(0,2)}
+    let order=shuffle([...units,...extra]);
+    if(single&&order.join("").slice(0,units.length)===answer)order=shuffle(order);
+    const slots=el("div","slots"),bank=el("div","bank");q.append(slots,bank);
+    const placed=[];
+    const sync=()=>{slots.replaceChildren(...placed.map(p=>{const t=el("button","tile",p.v);t.onclick=()=>{if(L.locked)return;SFX.tap();placed.splice(placed.indexOf(p),1);p.b.classList.remove("gone");sync()};return t}));$("#check").disabled=!placed.length;$("#foot").className=placed.length?"show chk":""};
+    order.forEach(v=>{const b=el("button","tile",v);const p={v,b};b.onclick=()=>{if(L.locked||b.classList.contains("gone"))return;SFX.tap();placed.push(p);b.classList.add("gone");sync()};bank.append(b)});
+    L.check=()=>{
+      L.locked=true;const got=single?placed.map(p=>p.v).join(""):placed.map(p=>p.v).join(" ");const ok=got===answer;
+      slots.classList.add(ok?"ok":"bad");const r=slots.getBoundingClientRect();answer_(ok,w,r.left+r.width/2,r.top+30);
+    };
+  },
+  match(w,q){
+    q.append(el("div","qh","Tap the matching pairs"));
+    const others=shuffle(selected().filter(x=>x.id!==w.id));
+    const extra=others.concat(shuffle(W.filter(x=>x.id!==w.id&&!others.includes(x)))).filter(x=>![...x.stem].some(t=>w.stem.has(t))).slice(0,3);
+    const set=[w,...extra];
+    const g=el("div","mgrid"),l=el("div","mcol"),r=el("div","mcol");g.append(l,r);q.append(g);
+    let selB=null,left=set.length,mist=0;
+    const mk=(txt,id,col,isEn)=>{const b=el("button","mt",txt);b.dataset.id=id;b.onclick=()=>{
+      if(L.locked||b.classList.contains("done"))return;SFX.tap();if(isEn)speak(set.find(x=>x.id===id).core);
+      if(!selB||selB.parentNode===b.parentNode){if(selB)selB.classList.remove("sel");selB=b;b.classList.add("sel");return}
+      const a=selB;selB=null;a.classList.remove("sel");
+      if(a.dataset.id===b.dataset.id){[a,b].forEach(x=>x.classList.add("done"));SFX.ok();const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,18);
+        if(--left===0){L.locked=true;answer_(mist<=1,w,innerWidth/2,innerHeight*.5,true)}}
+      else{mist++;[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),420)});SFX.bad()}
+    };col.append(b)};
+    shuffle(set).forEach(x=>mk(x.label,x.id,l,true));shuffle(set).forEach(x=>mk(x.uz,x.id,r,false));
+  }
+};
+const answer_=(ok,w,x,y,isMatch)=>answer(ok,w,x,y,isMatch);
+$("#check").onclick=()=>{if(L&&L.check&&!L.locked){const f=L.check;f()}};
+
+function answer(ok,w,x,y,isMatch){
+  L.locked=true;
+  const foot=$("#foot");
+  if(ok){
+    L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.done++;
+    const gain=10+(L.combo>=3?5:0);L.xp+=gain;SFX.ok();
+    mood($("#lM"),L.combo>=3?"cheer":"happy");
+    const msg=L.combo>=3?pick1(["🔥 "+L.combo+" in a row!","On fire! 🔥","Unstoppable!"]):pick1(PRAISE);
+    say2($("#lB"),msg);say(L.combo>=3?"On fire!":pick1(PRAISE),1.25);
+    burst(x,y,45);floatXP("+"+gain);
+    if(L.combo>=3){banner("🔥 "+L.combo+" in a row!");SFX.combo(L.combo)}
+    $("#fbt").textContent=msg.replace("🔥 ","");
+  }else{
+    L.wrong++;L.combo=0;SFX.bad();mood($("#lM"),"sad");say2($("#lB"),pick1(OOPS));say(pick1(["Oh no!","Oops!","Sorry!"]),1.1);
+    L.missed.set(w.id,w);
+    {const it={w,t:L.cur.t},k=L.q.length;if(k<2)L.q.push(it);else L.q.splice(1+Math.floor(Math.random()*k),0,it)}
+    $("#fbt").textContent=isMatch?"Careful with those pairs!":"Correct answer";
+  }
+  $("#combo").textContent=L.combo>=2?"🔥 "+L.combo:"";$("#combo").classList.toggle("on",L.combo>=2);
+  $("#fbb").innerHTML=isMatch&&ok?"All pairs found!":'<div class="l1"><b>'+esc(w.label)+'</b><span class="pr">'+esc(w.pron)+'</span><button class="spk sm" data-s="w">🔊</button></div><div>'+esc(w.uz)+'</div><div class="ex">“'+esc(w.ex)+'” <button class="spk sm" data-s="e">🔊</button></div>';
+  $("#fbb").querySelectorAll(".spk").forEach(b=>b.onclick=()=>speak(b.dataset.s==="w"?w.core:w.ex,b.dataset.s==="w"?.85:.95));
+  foot.className="show "+(ok?"ok":"bad");
+  $("#pfill").style.width=(L.done/L.total*100)+"%";
+  setTimeout(()=>{$("#cont").focus({preventScroll:true})},50);
+}
+$("#cont").onclick=()=>{SFX.tap();nextEx()};
+document.addEventListener("keydown",e=>{
+  if(!$("#lesson").classList.contains("on")||$("#modal").classList.contains("on"))return;
+  if((e.key==="Enter"||e.key===" ")&&$("#foot").classList.contains("ok")||(e.key==="Enter"||e.key===" ")&&$("#foot").classList.contains("bad")){e.preventDefault();$("#cont").click();return}
+  if(e.key==="Enter"&&$("#foot").classList.contains("chk")&&!$("#check").disabled){e.preventDefault();$("#check").click();return}
+  const n=+e.key;if(n>=1&&n<=4&&!L.locked){const b=document.querySelectorAll("#qArea .opt")[n-1];if(b)b.click()}
+});
+function floatXP(t){const f=el("div","float",t);f.style.top="46%";$("#phone").append(f);setTimeout(()=>f.remove(),1200)}
+function banner(t){const b=el("div","banner",t);$("#phone").append(b);setTimeout(()=>b.remove(),1400)}
+
+function finishLesson(){
+  stopMusic();
+  const tot=L.right+L.wrong,acc=tot?Math.round(L.right/tot*100):0,stars=acc>=90?3:acc>=70?2:1;
+  const bonus=20+stars*5;L.xp+=bonus;S.xp+=L.xp;S.best=Math.max(S.best,L.best);
+  const t=dayStr();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.days=S.last===dayStr(y)?S.days+1:1;S.last=t}
+  save();
+  mascot($("#dM"),"cheer");
+  $("#dTitle").textContent=stars===3?"Perfect lesson!":stars===2?"Great job!":"Lesson complete!";
+  $("#dStars").innerHTML=[1,2,3].map(i=>'<span class="'+(i<=stars?"":"off")+'" style="animation-delay:'+(.3+i*.25)+'s">⭐</span>').join("");
+  $("#dXp").textContent="+"+L.xp;$("#dAcc").textContent=acc+"%";$("#dCombo").textContent=L.best;
+  const miss=[...L.missed.values()];
+  $("#dRev").innerHTML=miss.length?'<h3>WORDS TO PRACTISE AGAIN</h3>'+miss.slice(0,6).map(w=>'<div class="rv"><b>'+esc(w.label)+'</b><span>'+esc(w.uz)+'</span></div>').join(""):'<div style="text-align:center;font-weight:800;color:#58a700;font-size:16px">No mistakes — you know these words! 🎉</div>';
+  show("done");fireworks();SFX.win();
+  setTimeout(()=>say(stars===3?"Perfect! You are a star!":"Lesson complete! Well done!",1.2),900);
+}
+$("#again").onclick=()=>{stopFx();startLesson()};
+$("#homeBtn").onclick=()=>{drawHome();say2($("#heroB"),"Pick new words or play again!");mascot($("#heroM"));show("home")};
+$("#start").onclick=()=>{stopFx();startLesson()};
+$("#quit").onclick=()=>$("#modal").classList.add("on");
+$("#keep").onclick=()=>$("#modal").classList.remove("on");
+$("#leave").onclick=()=>{$("#modal").classList.remove("on");stopMusic();if(hasTTS)speechSynthesis.cancel();drawHome();mascot($("#heroM"));show("home")};
+
+buildPicker();mascot($("#heroM"));drawHome();$("#audioSlotHome").append(bar);
+</script>
+</body>
+</html>
